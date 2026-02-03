@@ -577,19 +577,43 @@ class WhisperParams(BaseParams):
         return inputs
 
 
+class OpenAIParams(BaseParams):
+    """OpenAI translation parameters"""
+    api_key: str = Field(default="", description="OpenAI API Key")
+    base_url: str = Field(default="https://api.openai.com/v1", description="OpenAI Base URL")
+    model: str = Field(default="gpt-3.5-turbo", description="OpenAI Model Name")
+    source_lang: Optional[str] = Field(default="Automatic Detection", description="Source language")
+    target_lang: str = Field(default="English", description="Target language")
+    is_bilingual: bool = Field(default=False, description="Enable bilingual translation")
+
+    @classmethod
+    def to_gradio_inputs(cls, defaults: Optional[Dict] = None, available_langs: Optional[List] = None) -> List[gr.components.base.FormComponent]:
+        return [
+            gr.Textbox(label=_("API Key"), value=defaults.get("api_key", "")),
+            gr.Textbox(label=_("Base URL"), value=defaults.get("base_url", "https://api.openai.com/v1")),
+            gr.Textbox(label=_("Model"), value=defaults.get("model", "gpt-3.5-turbo")),
+            gr.Dropdown(label=_("Source Language"), choices=available_langs or ["Automatic Detection"], value=defaults.get("source_lang", "Automatic Detection")),
+            gr.Dropdown(label=_("Target Language"), choices=available_langs or ["English"], value=defaults.get("target_lang", "English")),
+            gr.Checkbox(label=_("Bilingual Translation"), value=defaults.get("is_bilingual", False))
+        ]
+
 class TranscriptionPipelineParams(BaseModel):
     """Transcription pipeline parameters"""
     whisper: WhisperParams = Field(default_factory=WhisperParams)
     vad: VadParams = Field(default_factory=VadParams)
     diarization: DiarizationParams = Field(default_factory=DiarizationParams)
     bgm_separation: BGMSeparationParams = Field(default_factory=BGMSeparationParams)
+    openai_translation: OpenAIParams = Field(default_factory=OpenAIParams)
+    is_auto_translate: bool = Field(default=False, description="Auto translate after transcription")
 
     def to_dict(self) -> Dict:
         data = {
             "whisper": self.whisper.to_dict(),
             "vad": self.vad.to_dict(),
             "diarization": self.diarization.to_dict(),
-            "bgm_separation": self.bgm_separation.to_dict()
+            "bgm_separation": self.bgm_separation.to_dict(),
+            "openai_translation": self.openai_translation.to_dict(),
+            "is_auto_translate": self.is_auto_translate
         }
         return data
 
@@ -603,7 +627,8 @@ class TranscriptionPipelineParams(BaseModel):
         vad_list = self.vad.to_list()
         diarization_list = self.diarization.to_list()
         bgm_sep_list = self.bgm_separation.to_list()
-        return whisper_list + vad_list + diarization_list + bgm_sep_list
+        openai_list = self.openai_translation.to_list()
+        return whisper_list + vad_list + diarization_list + bgm_sep_list + openai_list + [self.is_auto_translate]
 
     @staticmethod
     def from_list(pipeline_list: List) -> 'TranscriptionPipelineParams':
@@ -620,10 +645,18 @@ class TranscriptionPipelineParams(BaseModel):
         data_list = data_list[len(DiarizationParams.__annotations__):]
 
         bgm_sep_list = data_list[0:len(BGMSeparationParams.__annotations__)]
+        data_list = data_list[len(BGMSeparationParams.__annotations__):]
+
+        openai_list = data_list[0:len(OpenAIParams.__annotations__)]
+        data_list = data_list[len(OpenAIParams.__annotations__):]
+
+        is_auto_translate = data_list[0]
 
         return TranscriptionPipelineParams(
             whisper=WhisperParams.from_list(whisper_list),
             vad=VadParams.from_list(vad_list),
             diarization=DiarizationParams.from_list(diarization_list),
-            bgm_separation=BGMSeparationParams.from_list(bgm_sep_list)
+            bgm_separation=BGMSeparationParams.from_list(bgm_sep_list),
+            openai_translation=OpenAIParams.from_list(openai_list),
+            is_auto_translate=is_auto_translate
         )

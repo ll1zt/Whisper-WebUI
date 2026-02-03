@@ -42,6 +42,7 @@ class OpenAIAPI:
                          fileobjs: list,
                          source_lang: str,
                          target_lang: str,
+                         is_bilingual: bool = False,
                          add_timestamp: bool = True,
                          progress=gr.Progress()) -> list:
         """
@@ -56,6 +57,7 @@ class OpenAIAPI:
             model=model,
             source_lang=source_lang,
             target_lang=target_lang,
+            is_bilingual=is_bilingual,
             add_timestamp=add_timestamp
         )
 
@@ -81,11 +83,12 @@ class OpenAIAPI:
                 )
                 
                 # Assign translated text back to segments
-                # If count mismatches, we might have an issue, but we try to map as best as possible.
-                # Ideally, the LLM returns exactly the same number of lines.
                 for i, translated_text in enumerate(translated_texts):
                     if i < len(batch_segments):
-                        batch_segments[i].text = translated_text
+                        if is_bilingual:
+                            batch_segments[i].text = f"{original_texts[i]}\n{translated_text}"
+                        else:
+                            batch_segments[i].text = translated_text
 
             subtitle, output_path = generate_file(
                 output_dir=self.output_dir,
@@ -183,6 +186,7 @@ class OpenAIAPI:
                          model: str,
                          source_lang: str,
                          target_lang: str,
+                         is_bilingual: bool,
                          add_timestamp: bool):
         cached_params = load_yaml(DEFAULT_PARAMETERS_CONFIG_PATH)
         if "translation" not in cached_params:
@@ -193,7 +197,8 @@ class OpenAIAPI:
             "base_url": base_url,
             "model": model,
             "source_lang": source_lang,
-            "target_lang": target_lang
+            "target_lang": target_lang,
+            "is_bilingual": is_bilingual
         }
         cached_params["translation"]["add_timestamp"] = add_timestamp
         save_yaml(cached_params, DEFAULT_PARAMETERS_CONFIG_PATH)

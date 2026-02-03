@@ -24,6 +24,7 @@ from modules.utils.audio_manager import validate_audio
 from modules.whisper.data_classes import *
 from modules.diarize.diarizer import Diarizer
 from modules.vad.silero_vad import SileroVAD
+from modules.translation.openai_api import OpenAIAPI
 
 
 logger = get_logger()
@@ -47,6 +48,9 @@ class BaseTranscriptionPipeline(ABC):
         self.music_separator = MusicSeparator(
             model_dir=uvr_model_dir,
             output_dir=os.path.join(output_dir, "UVR")
+        )
+        self.openai_api = OpenAIAPI(
+            output_dir=os.path.join(output_dir, "translations")
         )
 
         self.model = None
@@ -300,6 +304,36 @@ class BaseTranscriptionPipeline(ABC):
                     **writer_options
                 )
                 files_info[file_name] = {"subtitle": read_file(file_path), "time_for_task": time_for_task, "path": file_path}
+
+                if params.is_auto_translate:
+                    progress(0, desc="Auto translating..")
+                    openai_params = params.openai_translation
+                    translated_texts = self.openai_api.request_openai_translate(
+                        api_key=openai_params.api_key,
+                        base_url=openai_params.base_url,
+                        model=openai_params.model,
+                        texts=[seg.text for seg in transcribed_segments],
+                        source_lang=openai_params.source_lang,
+                        target_lang=openai_params.target_lang
+                    )
+                    
+                    translated_segments = deepcopy(transcribed_segments)
+                    for i, translated_text in enumerate(translated_texts):
+                        if i < len(translated_segments):
+                            if openai_params.is_bilingual:
+                                translated_segments[i].text = f"{transcribed_segments[i].text}\n{translated_text}"
+                            else:
+                                translated_segments[i].text = translated_text
+                    
+                    _, translated_file_path = generate_file(
+                        output_dir=self.output_dir,
+                        output_file_name=file_name + "_translated",
+                        output_format=file_format,
+                        result=translated_segments,
+                        add_timestamp=add_timestamp,
+                        **writer_options
+                    )
+                    files_info[file_name + "_translated"] = {"subtitle": read_file(translated_file_path), "time_for_task": 0, "path": translated_file_path}
 
             total_result = ''
             total_time = 0

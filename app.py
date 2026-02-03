@@ -55,6 +55,8 @@ class App:
         vad_params = self.default_params["vad"]
         diarization_params = self.default_params["diarization"]
         uvr_params = self.default_params["bgm_separation"]
+        translation_params = self.default_params.get("translation", {})
+        openai_params = translation_params.get("openai", {})
 
         with gr.Row():
             dd_model = gr.Dropdown(choices=self.whisper_inf.available_models, value=whisper_params["model_size"],
@@ -91,7 +93,11 @@ class App:
                                                                     available_devices=self.whisper_inf.diarizer.available_device,
                                                                     device=self.whisper_inf.diarizer.device)
 
-        pipeline_inputs = [dd_model, dd_lang, cb_translate] + whisper_inputs + vad_inputs + diarization_inputs + uvr_inputs
+        with gr.Accordion(_("AI Translation (OpenAI Compatible)"), open=False):
+            cb_auto_translate = gr.Checkbox(label=_("Auto Translate after transcription"), value=False)
+            openai_inputs = OpenAIParams.to_gradio_inputs(defaults=openai_params, available_langs=self.whisper_inf.available_langs + [AUTOMATIC_DETECTION.unwrap()])
+
+        pipeline_inputs = [dd_model, dd_lang, cb_translate] + whisper_inputs + vad_inputs + diarization_inputs + uvr_inputs + openai_inputs + [cb_auto_translate]
 
         return (
             pipeline_inputs,
@@ -261,6 +267,9 @@ class App:
                                                                     value=openai_params["target_lang"],
                                                                     choices=list(self.openai_api.available_target_langs.keys()))
                             with gr.Row():
+                                cb_openai_bilingual = gr.Checkbox(label=_("Bilingual Translation"),
+                                                                  value=openai_params.get("is_bilingual", False))
+                            with gr.Row():
                                 cb_openai_timestamp = gr.Checkbox(value=translation_params["add_timestamp"],
                                                                   label=_("Add a timestamp to the end of the filename"),
                                                                   interactive=True)
@@ -273,7 +282,7 @@ class App:
 
                         btn_openai_run.click(fn=self.openai_api.translate_openai,
                                              inputs=[tb_openai_api_key, tb_openai_base_url, tb_openai_model, file_subs,
-                                                     dd_openai_source_lang, dd_openai_target_lang, cb_openai_timestamp],
+                                                     dd_openai_source_lang, dd_openai_target_lang, cb_openai_bilingual, cb_openai_timestamp],
                                              outputs=[tb_openai_indicator, files_openai_subtitles])
 
                         btn_openai_openfolder.click(
