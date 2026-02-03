@@ -14,6 +14,7 @@ from modules.ui.htmls import *
 from modules.utils.cli_manager import str2bool
 from modules.utils.youtube_manager import get_ytmetas
 from modules.translation.deepl_api import DeepLAPI
+from modules.translation.openai_api import OpenAIAPI
 from modules.whisper.data_classes import *
 from modules.utils.logger import get_logger
 
@@ -39,6 +40,9 @@ class App:
             output_dir=os.path.join(self.args.output_dir, "translations")
         )
         self.deepl_api = DeepLAPI(
+            output_dir=os.path.join(self.args.output_dir, "translations")
+        )
+        self.openai_api = OpenAIAPI(
             output_dir=os.path.join(self.args.output_dir, "translations")
         )
         self.i18n = load_yaml(I18N_YAML_PATH)
