@@ -12,8 +12,6 @@ class OpenAIAPI:
     def __init__(self, output_dir: str = TRANSLATION_OUTPUT_DIR):
         self.output_dir = output_dir
         self.max_batch_size = 50
-        self.available_source_langs = load_yaml(I18N_YAML_PATH).get("en", {}).get("languages", {}) # Fallback
-        self.available_target_langs = self.available_source_langs
 
     @property
     def available_source_langs(self):
