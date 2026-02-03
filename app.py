@@ -103,6 +103,13 @@ class App:
         translation_params = self.default_params["translation"]
         deepl_params = translation_params["deepl"]
         nllb_params = translation_params["nllb"]
+        openai_params = translation_params.get("openai", {
+            "api_key": "",
+            "base_url": "https://api.openai.com/v1",
+            "model": "gpt-3.5-turbo",
+            "source_lang": "Automatic Detection",
+            "target_lang": "English"
+        })
         uvr_params = self.default_params["bgm_separation"]
 
         with self.app:
@@ -233,6 +240,43 @@ class App:
                                       outputs=[tb_indicator, files_subtitles])
 
                         btn_openfolder.click(
+                            fn=lambda: self.open_folder(os.path.join(self.args.output_dir, "translations")),
+                            inputs=None,
+                            outputs=None)
+
+                        with gr.TabItem(_("OpenAI / Compatible")):  # sub tab3
+                            with gr.Row():
+                                tb_openai_api_key = gr.Textbox(label=_("API Key"),
+                                                               value=openai_params["api_key"])
+                                tb_openai_base_url = gr.Textbox(label=_("Base URL"),
+                                                                value=openai_params["base_url"])
+                                tb_openai_model = gr.Textbox(label=_("Model"),
+                                                             value=openai_params["model"])
+                            with gr.Row():
+                                dd_openai_source_lang = gr.Dropdown(label=_("Source Language"),
+                                                                    value=AUTOMATIC_DETECTION if openai_params["source_lang"] == AUTOMATIC_DETECTION.unwrap()
+                                                                    else openai_params["source_lang"],
+                                                                    choices=list(self.openai_api.available_source_langs.keys()))
+                                dd_openai_target_lang = gr.Dropdown(label=_("Target Language"),
+                                                                    value=openai_params["target_lang"],
+                                                                    choices=list(self.openai_api.available_target_langs.keys()))
+                            with gr.Row():
+                                cb_openai_timestamp = gr.Checkbox(value=translation_params["add_timestamp"],
+                                                                  label=_("Add a timestamp to the end of the filename"),
+                                                                  interactive=True)
+                            with gr.Row():
+                                btn_openai_run = gr.Button(_("TRANSLATE SUBTITLE FILE"), variant="primary")
+                            with gr.Row():
+                                tb_openai_indicator = gr.Textbox(label=_("Output"), scale=5)
+                                files_openai_subtitles = gr.Files(label=_("Downloadable output file"), scale=3)
+                                btn_openai_openfolder = gr.Button('📂', scale=1)
+
+                        btn_openai_run.click(fn=self.openai_api.translate_openai,
+                                             inputs=[tb_openai_api_key, tb_openai_base_url, tb_openai_model, file_subs,
+                                                     dd_openai_source_lang, dd_openai_target_lang, cb_openai_timestamp],
+                                             outputs=[tb_openai_indicator, files_openai_subtitles])
+
+                        btn_openai_openfolder.click(
                             fn=lambda: self.open_folder(os.path.join(self.args.output_dir, "translations")),
                             inputs=None,
                             outputs=None)

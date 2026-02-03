@@ -4,7 +4,7 @@ import gradio as gr
 from typing import List
 import json
 
-from modules.utils.paths import TRANSLATION_OUTPUT_DIR, DEFAULT_PARAMETERS_CONFIG_PATH
+from modules.utils.paths import TRANSLATION_OUTPUT_DIR, DEFAULT_PARAMETERS_CONFIG_PATH, I18N_YAML_PATH
 from modules.utils.subtitle_manager import get_writer, generate_file
 from modules.utils.files_manager import load_yaml, save_yaml
 
@@ -12,6 +12,30 @@ class OpenAIAPI:
     def __init__(self, output_dir: str = TRANSLATION_OUTPUT_DIR):
         self.output_dir = output_dir
         self.max_batch_size = 50
+        self.available_source_langs = load_yaml(I18N_YAML_PATH).get("en", {}).get("languages", {}) # Fallback
+        self.available_target_langs = self.available_source_langs
+
+    @property
+    def available_source_langs(self):
+        # We can reuse DeepL or NLLB languages if we want, 
+        # but for OpenAI we usually support anything.
+        # Let's define a basic set or reuse from common utils.
+        return {
+            "Automatic Detection": "auto",
+            "English": "EN",
+            "Chinese": "ZH",
+            "Japanese": "JA",
+            "Korean": "KO",
+            "French": "FR",
+            "German": "DE",
+            "Spanish": "ES",
+            "Russian": "RU",
+            "Italian": "IT"
+        }
+
+    @property
+    def available_target_langs(self):
+        return self.available_source_langs
 
     def translate_openai(self,
                          api_key: str,
