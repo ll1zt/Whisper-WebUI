@@ -18,11 +18,11 @@ whisper:
   no_repeat_ngram_size: 0
   prefix: null
   suppress_blank: true
-  suppress_tokens: '[-1]'
+  suppress_tokens: "[-1]"
   max_initial_timestamp: 1.0
   word_timestamps: false
-  prepend_punctuations: '''“¿([{-'
-  append_punctuations: '''.。,，!！?？:：”)]}、'
+  prepend_punctuations: '"“¿([{-'
+  append_punctuations: '".。,，!！?？:：”)]}、'
   max_new_tokens: null
   chunk_length: 30
   hallucination_silence_threshold: null
@@ -43,7 +43,7 @@ vad:
 diarization:
   is_diarize: false
   diarization_device: cuda
-  hf_token: ''
+  hf_token: ""
   enable_offload: true
 bgm_separation:
   is_separate_bgm: false
@@ -54,7 +54,7 @@ bgm_separation:
   enable_offload: true
 translation:
   deepl:
-    api_key: ''
+    api_key: ""
     is_pro: false
     source_lang: Automatic Detection
     target_lang: English
@@ -63,4 +63,10 @@ translation:
     source_lang: null
     target_lang: null
     max_length: 200
+  openai:
+    api_key: ""
+    base_url: https://api.openai.com/v1
+    model: gpt-5.2
+    source_lang: Automatic Detection
+    target_lang: English
   add_timestamp: false
