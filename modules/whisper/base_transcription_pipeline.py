@@ -56,7 +56,7 @@ class BaseTranscriptionPipeline(ABC):
         self.model = None
         self.current_model_size = None
         self.available_models = whisper.available_models()
-        self.available_langs = sorted(list(whisper.tokenizer.LANGUAGES.values()))
+        self.available_langs = sorted([lang.capitalize() for lang in whisper.tokenizer.LANGUAGES.values()])
         self.device = self.get_device()
         self.available_compute_types = self.get_available_compute_type()
         self.current_compute_type = self.get_compute_type()
