@@ -599,12 +599,12 @@ class OpenAIParams(BaseParams):
 
 class TranscriptionPipelineParams(BaseModel):
     """Transcription pipeline parameters"""
-    whisper: WhisperParams = Field(default_factory=WhisperParams)
-    vad: VadParams = Field(default_factory=VadParams)
-    diarization: DiarizationParams = Field(default_factory=DiarizationParams)
-    bgm_separation: BGMSeparationParams = Field(default_factory=BGMSeparationParams)
-    openai_translation: OpenAIParams = Field(default_factory=OpenAIParams)
-    is_auto_translate: bool = Field(default=False, description="Auto translate after transcription")
+    whisper: WhisperParams = WhisperParams()
+    vad: VadParams = VadParams()
+    diarization: DiarizationParams = DiarizationParams()
+    bgm_separation: BGMSeparationParams = BGMSeparationParams()
+    openai_translation: OpenAIParams = OpenAIParams()
+    is_auto_translate: bool = False
 
     def to_dict(self) -> Dict:
         data = {
@@ -635,20 +635,23 @@ class TranscriptionPipelineParams(BaseModel):
         """Convert list to the data class again to use it in a function."""
         data_list = deepcopy(pipeline_list)
 
-        whisper_list = data_list[0:len(WhisperParams.__annotations__)]
-        data_list = data_list[len(WhisperParams.__annotations__):]
+        def get_fields_count(cls):
+            return len(cls.model_fields)
 
-        vad_list = data_list[0:len(VadParams.__annotations__)]
-        data_list = data_list[len(VadParams.__annotations__):]
+        whisper_list = data_list[0:get_fields_count(WhisperParams)]
+        data_list = data_list[get_fields_count(WhisperParams):]
 
-        diarization_list = data_list[0:len(DiarizationParams.__annotations__)]
-        data_list = data_list[len(DiarizationParams.__annotations__):]
+        vad_list = data_list[0:get_fields_count(VadParams)]
+        data_list = data_list[get_fields_count(VadParams):]
 
-        bgm_sep_list = data_list[0:len(BGMSeparationParams.__annotations__)]
-        data_list = data_list[len(BGMSeparationParams.__annotations__):]
+        diarization_list = data_list[0:get_fields_count(DiarizationParams)]
+        data_list = data_list[get_fields_count(DiarizationParams):]
 
-        openai_list = data_list[0:len(OpenAIParams.__annotations__)]
-        data_list = data_list[len(OpenAIParams.__annotations__):]
+        bgm_sep_list = data_list[0:get_fields_count(BGMSeparationParams)]
+        data_list = data_list[get_fields_count(BGMSeparationParams):]
+
+        openai_list = data_list[0:get_fields_count(OpenAIParams)]
+        data_list = data_list[get_fields_count(OpenAIParams):]
 
         is_auto_translate = data_list[0]
 
