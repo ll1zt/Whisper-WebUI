@@ -47,7 +47,7 @@ DEEPL_AVAILABLE_TARGET_LANGS = {
     'Swedish': 'SV',
     'Turkish': 'TR',
     'Ukrainian': 'UK',
-    'Chinese (simplified)': 'ZH'
+    'Chinese': 'ZH'
 }
 
 DEEPL_AVAILABLE_SOURCE_LANGS = {

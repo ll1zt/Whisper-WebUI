@@ -223,10 +223,12 @@ class App:
                                 dd_source_lang = gr.Dropdown(label=_("Source Language"),
                                                              value=AUTOMATIC_DETECTION if deepl_params["source_lang"] == AUTOMATIC_DETECTION.unwrap()
                                                              else deepl_params["source_lang"],
-                                                             choices=list(self.deepl_api.available_source_langs.keys()))
+                                                             choices=list(self.deepl_api.available_source_langs.keys()),
+                                                             allow_custom_value=True)
                                 dd_target_lang = gr.Dropdown(label=_("Target Language"),
                                                              value=deepl_params["target_lang"],
-                                                             choices=list(self.deepl_api.available_target_langs.keys()))
+                                                             choices=list(self.deepl_api.available_target_langs.keys()),
+                                                             allow_custom_value=True)
                             with gr.Row():
                                 cb_is_pro = gr.Checkbox(label=_("Pro User?"), value=deepl_params["is_pro"])
                             with gr.Row():
@@ -262,10 +264,12 @@ class App:
                                 dd_openai_source_lang = gr.Dropdown(label=_("Source Language"),
                                                                     value=AUTOMATIC_DETECTION if openai_params["source_lang"] == AUTOMATIC_DETECTION.unwrap()
                                                                     else openai_params["source_lang"],
-                                                                    choices=list(self.openai_api.available_source_langs.keys()))
+                                                                    choices=list(self.openai_api.available_source_langs.keys()),
+                                                                    allow_custom_value=True)
                                 dd_openai_target_lang = gr.Dropdown(label=_("Target Language"),
                                                                     value=openai_params["target_lang"],
-                                                                    choices=list(self.openai_api.available_target_langs.keys()))
+                                                                    choices=list(self.openai_api.available_target_langs.keys()),
+                                                                    allow_custom_value=True)
                             with gr.Row():
                                 cb_openai_bilingual = gr.Checkbox(label=_("Bilingual Translation"),
                                                                   value=openai_params.get("is_bilingual", False))
@@ -296,10 +300,12 @@ class App:
                                                             choices=self.nllb_inf.available_models)
                                 dd_source_lang = gr.Dropdown(label=_("Source Language"),
                                                              value=nllb_params["source_lang"],
-                                                             choices=self.nllb_inf.available_source_langs)
+                                                             choices=self.nllb_inf.available_source_langs,
+                                                             allow_custom_value=True)
                                 dd_target_lang = gr.Dropdown(label=_("Target Language"),
                                                              value=nllb_params["target_lang"],
-                                                             choices=self.nllb_inf.available_target_langs)
+                                                             choices=self.nllb_inf.available_target_langs,
+                                                             allow_custom_value=True)
                             with gr.Row():
                                 nb_max_length = gr.Number(label="Max Length Per Line", value=nllb_params["max_length"],
                                                           precision=0)
